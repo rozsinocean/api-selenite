@@ -1,0 +1,41 @@
+<?php
+
+header("Content-Type: application/json");
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+
+// Connection to the DB
+require_once 'database/Connection.php';
+$newConnection = new Connection();
+$db = $newConnection->connect();
+
+function sendResponse405() {
+    http_response_code(405);
+    echo json_encode(["message" => "Method Not Allowed"]);
+}
+
+// Global variables
+$api = 'api-selenite';
+
+$input = json_decode(file_get_contents('php://input'), true);
+
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$requestMethod = $_SERVER['REQUEST_METHOD'];
+
+
+// Controllers
+require_once 'controllers/UserController.php';
+$userController = new UserController($db);
+
+require_once 'controllers/AuthController.php';
+$authController = new AuthController($db);
+
+require_once 'controllers/PostController.php';
+$postController = new PostController($db);
+
+
+// Routes
+require_once 'routes/user_routes.php';
+require_once 'routes/auth_routes.php';
+require_once 'routes/post_routes.php';
