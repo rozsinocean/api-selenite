@@ -2,9 +2,6 @@
 CREATE DATABASE IF NOT EXISTS `selenite-db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `selenite-db`;
 
--- =====================
--- USERS
--- =====================
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -13,12 +10,10 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     background LONGBLOB,
     avatar LONGBLOB,
+    is_admin BOOLEAN DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- =====================
--- SETTINGS
--- =====================
 CREATE TABLE settings (
     settings_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -28,9 +23,6 @@ CREATE TABLE settings (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- COMMUNITIES
--- =====================
 CREATE TABLE communities (
     community_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -39,9 +31,6 @@ CREATE TABLE communities (
     avatar LONGBLOB
 );
 
--- =====================
--- ROLES
--- =====================
 CREATE TABLE roles (
     role_id INT AUTO_INCREMENT PRIMARY KEY,
     community_id INT NOT NULL,
@@ -49,9 +38,6 @@ CREATE TABLE roles (
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE
 );
 
--- =====================
--- COMMUNITY MEMBERS
--- =====================
 CREATE TABLE community_members (
     member_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -66,9 +52,6 @@ CREATE TABLE community_members (
     FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
 
--- =====================
--- POSTS
--- =====================
 CREATE TABLE posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
     author_id INT NOT NULL,
@@ -81,9 +64,6 @@ CREATE TABLE posts (
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE
 );
 
--- =====================
--- COMMENTS
--- =====================
 CREATE TABLE comments (
     comment_id INT AUTO_INCREMENT PRIMARY KEY,
     post_id INT NOT NULL,
@@ -94,9 +74,6 @@ CREATE TABLE comments (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- EVALUATIONS
--- =====================
 CREATE TABLE evaluations (
     evaluation_id INT AUTO_INCREMENT PRIMARY KEY,
     community_id INT NOT NULL,
@@ -106,9 +83,6 @@ CREATE TABLE evaluations (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- FOLLOWERS (User ↔ User)
--- =====================
 CREATE TABLE followers (
     follower_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -118,9 +92,6 @@ CREATE TABLE followers (
     FOREIGN KEY (follows_user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- CONVERSATIONS
--- =====================
 CREATE TABLE conversations (
     conversation_id INT AUTO_INCREMENT PRIMARY KEY,
     community_id INT,
@@ -129,9 +100,6 @@ CREATE TABLE conversations (
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE
 );
 
--- =====================
--- CONVERSATION MEMBERS (User ↔ Conversation)
--- =====================
 CREATE TABLE conversation_members (
     conversation_id INT NOT NULL,
     user_id INT NOT NULL,
@@ -141,9 +109,6 @@ CREATE TABLE conversation_members (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- MESSAGES
--- =====================
 CREATE TABLE messages (
     message_id INT AUTO_INCREMENT PRIMARY KEY,
     conversation_id INT NOT NULL,
@@ -155,17 +120,11 @@ CREATE TABLE messages (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- =====================
--- NOTIFICATION TYPES
--- =====================
 CREATE TABLE notification_types (
     type_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL
 );
 
--- =====================
--- NOTIFICATIONS
--- =====================
 CREATE TABLE notifications (
     notification_id INT AUTO_INCREMENT PRIMARY KEY,
     type_id INT NOT NULL,
@@ -174,9 +133,6 @@ CREATE TABLE notifications (
     FOREIGN KEY (type_id) REFERENCES notification_types(type_id)
 );
 
--- =====================
--- USER NOTIFICATIONS (User ↔ Notification)
--- =====================
 CREATE TABLE user_notifications (
     user_id INT NOT NULL,
     notification_id INT NOT NULL,
@@ -186,9 +142,6 @@ CREATE TABLE user_notifications (
     FOREIGN KEY (notification_id) REFERENCES notifications(notification_id) ON DELETE CASCADE
 );
 
--- =====================
--- POST LIKES
--- =====================
 CREATE TABLE post_likes (
     user_id INT NOT NULL,
     post_id INT NOT NULL,
