@@ -61,6 +61,13 @@ class AuthController {
         		exit;
     		}
 
-    		return $this->user->findUserbyId($userData['id']);
+    		$userFound = $this->user->findUserbyId($userData['id']);
+
+		return [
+			'user_id' => $userFound['user_id'],
+			'name' => $userFound['name'],
+			'avatar' => $userFound['avatar'] ?? null,
+			'is_admin' => $userFound['is_admin']
+		];
     	}
 }

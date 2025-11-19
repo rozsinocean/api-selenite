@@ -2,12 +2,17 @@
 
 require_once 'utils/token.php';
 require_once 'models/Post.php';
+require_once 'models/Like.php';
 
 class PostController {
+	private $db;
 	private $post;
+	private $like;
 
 	public function __construct($db) {
+		$this->db = $db;
 		$this->post = new Post($db);
+		$this->like = new Like($db);
 	}
 
 	public function putPostData($data) {
@@ -36,45 +41,110 @@ class PostController {
 		$this->post->savePostData($filteredData);
 		return ['message' => 'Post saved successfully'];
 	}
-
+	
 	public function getAllPosts() {
-		$userData = getAuthUser(TOKEN_SECRET);
-		if (!$userData) {
-			http_response_code(401);
-			echo json_encode(['error' => 'Invalid or missing token']);
-			exit;
-		}
-		
-		$posts = $this->post->findAllPosts();
-		foreach ($posts as &$post) {
-    			if (!empty($post['image'])) {
-        			$post['image'] = base64_encode($post['image']);
-    			}
-		}
+		try {
+			$this->db->beginTransaction();
 
-		return $posts;
+			$userData = getAuthUser(TOKEN_SECRET);
+			if (!$userData) {
+				http_response_code(401);
+				echo json_encode(['error' => 'Invalid or missing token']);
+				exit;
+			}
+
+			$posts = $this->post->findAllPosts();
+
+			foreach ($posts as &$post) {
+
+				if (!empty($post['image'])) {
+					$post['image'] = base64_encode($post['image']);
+				}
+
+				$post['likes'] = $this->like->countLikes($post['post_id']);
+			$post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
+			}
+
+			$this->db->commit();
+			return $posts;
+
+		} catch (Exception $err) {
+			$this->db->rollBack();
+
+			http_response_code(500);
+			echo json_encode(['error' => $err->getMessage()]);
+		}
 	}
+
 
 	public function getPostById($params) {
-		$userData = getAuthUser(TOKEN_SECRET);
-		if (!$userData) {
-			http_response_code(401);
-			echo json_encode(['error' => 'Invalid or missing token']);
-			exit;
-		}
+		try {
+			$this->db->beginTransaction();
 
-		return $this->post->findPostById($params['post_id']);
+			$userData = getAuthUser(TOKEN_SECRET);
+			if (!$userData) {
+				http_response_code(401);
+				echo json_encode(['error' => 'Invalid or missing token']);
+				exit;
+			}
+
+			$postId = (int)$params['post_id'];
+			$post = $this->post->findPostById($postId);
+
+			if (!$post) {
+				http_response_code(404);
+				echo json_encode(['error' => 'Post not found']);
+				exit;
+			}
+
+			if (!empty($post['image'])) {
+				$post['image'] = base64_encode($post['image']);
+			}
+
+			$post['likes'] = $this->like->countLikes($postId);
+			$post['is_liked'] = $this->like->isLiked($userData['id'], $postId);
+
+			$this->db->commit();
+			return $post;
+
+		} catch (Exception $err) {
+			$this->db->rollBack();
+			http_response_code(500);
+			echo json_encode(['error' => $err->getMessage()]);
+		}
 	}
-
+	
 	public function getPostsByAuthor($params) {
-		$userData = getAuthUser(TOKEN_SECRET);
-		if (!$userData) {
-			http_response_code(401);
-			echo json_encode(['error' => 'Invalid or missing token']);
-			exit;
-		}
+		try {
+			$this->db->beginTransaction();
 
-		return $this->post->findPostsByAuthor($params['author_id']);
+			$userData = getAuthUser(TOKEN_SECRET);
+			if (!$userData) {
+				http_response_code(401);
+				echo json_encode(['error' => 'Invalid or missing token']);
+				exit;
+			}
+
+			$authorId = (int)$params['author_id'];
+			$posts = $this->post->findPostsByAuthor($authorId);
+
+			foreach ($posts as &$post) {
+				if (!empty($post['image'])) {
+					$post['image'] = base64_encode($post['image']);
+				}
+
+				$post['likes'] = $this->like->countLikes($post['post_id']);
+				$post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
+			}
+
+			$this->db->commit();
+			return $posts;
+
+		} catch (Exception $err) {
+			$this->db->rollBack();
+			http_response_code(500);
+			echo json_encode(['error' => $err->getMessage()]);
+		}
 	}
 
 	public function deletePostById($params) {
@@ -103,4 +173,3 @@ class PostController {
 		return ['message' => 'Post deleted successfully'];
 	}
 }
-
