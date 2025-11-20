@@ -38,3 +38,12 @@ function getAuthUser($secret) {
     return verifyToken($token, $secret) ?: false;
 }
 
+function requireAuth() {
+    $user = getAuthUser(TOKEN_SECRET);
+    if (!$user) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Invalid or missing token']);
+        exit;
+    }
+    return $user;
+}
