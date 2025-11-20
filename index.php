@@ -37,8 +37,8 @@ $postController = new PostController($db);
 require_once 'controllers/LikeController.php';
 $likeController = new LikeController($db);
 
-require_once 'controllers/CommentController.php';
-$commentController = new CommentController($db);
+require_once 'controllers/CommunityController.php';
+$communityController = new CommunityController($db);
 
 // Routes
 require_once 'routes/user_routes.php';
@@ -46,3 +46,4 @@ require_once 'routes/auth_routes.php';
 require_once 'routes/post_routes.php';
 require_once 'routes/like_routes.php';
 require_once 'routes/comment_routes.php';
+require_once 'routes/community_routes.php';
