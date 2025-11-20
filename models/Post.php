@@ -70,10 +70,4 @@ class Post {
         $stmt = $this->db->prepare("DELETE FROM posts WHERE post_id = :post_id");
         $stmt->execute(['post_id' => $id]);
     }
-
-    public function postExists(int $post_id): bool {
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM posts WHERE post_id = :post_id");
-        $stmt->execute(['post_id' => $post_id]);
-        return $stmt->fetchColumn() > 0;
-    }
 }

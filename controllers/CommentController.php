@@ -38,7 +38,7 @@ class CommentController {
             exit;
         }
 
-        if (!$this->post->postExists($filteredData['post_id'])) {
+        if (!$this->post->findPostById($filteredData['post_id'])) {
             http_response_code(404);
             echo json_encode(['error' => 'Post not found']);
             exit;
