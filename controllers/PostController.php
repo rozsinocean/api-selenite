@@ -18,19 +18,28 @@ class PostController {
     public function putPostData($data) {
         $userData = requireAuth();
 
+        $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
+        $mime = !empty($data['mime']) ? filter_var($data['mime'], FILTER_SANITIZE_STRING) : null;
+        if ($mime && !in_array($mime, $allowedMimes, true)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Unsupported image type']);
+            exit;
+        }
+
         $filteredData = [
             'post_id'      => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
             'author_id'    => $userData['id'],
-            'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_SANITIZE_NUMBER_INT) : null,
+            'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null,
             'text'         => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'image'        => !empty($data['image']) ? base64_decode($data['image']) : null,
+            'image'        => !empty($data['image']) ? base64_decode($data['image'], true) : null,
+            'mime'         => $mime,
             'exclusive'    => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,
         ];
 
         if (empty($filteredData['text']) && empty($filteredData['image'])) {
             http_response_code(400);
             echo json_encode(['error' => 'Post must have text or image']);
-            exit;
+            return;
         }
 
         $this->post->savePostData($filteredData);
@@ -48,12 +57,15 @@ class PostController {
                 if (!empty($post['image'])) {
                     $post['image'] = base64_encode($post['image']);
                 }
+                if (!empty($post['mime'])) {
+                    $post['mime'] = $post['mime'];
+                }
 
                 $post['likes']    = $this->like->countLikes($post['post_id']);
                 $post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
 
                 if (!empty($post['text'])) {
-                    $post['text'] = filter_var($post['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+                    $post['text'] = $post['text'];
                 }
             }
 
@@ -91,12 +103,16 @@ class PostController {
             if (!empty($post['image'])) {
                 $post['image'] = base64_encode($post['image']);
             }
+            
+            if (!empty($post['mime'])) {
+                $post['mime'] = $post['mime'];
+            }
 
             $post['likes']    = $this->like->countLikes($postId);
             $post['is_liked'] = $this->like->isLiked($userData['id'], $postId);
 
             if (!empty($post['text'])) {
-                $post['text'] = filter_var($post['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+                $post['text'] = $post['text'];
             }
 
             $this->db->commit();
@@ -128,12 +144,15 @@ class PostController {
                 if (!empty($post['image'])) {
                     $post['image'] = base64_encode($post['image']);
                 }
+                if (!empty($post['mime'])) {
+                    $post['mime'] = $post['mime'];
+                }
 
                 $post['likes']    = $this->like->countLikes($post['post_id']);
                 $post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
 
                 if (!empty($post['text'])) {
-                    $post['text'] = filter_var($post['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+                    $post['text'] = $post['text'];
                 }
             }
 

@@ -10,6 +10,7 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     background LONGBLOB,
     avatar LONGBLOB,
+    mime VARCHAR(50),
     is_admin BOOLEAN DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -29,8 +30,10 @@ CREATE TABLE communities (
     name VARCHAR(255) NOT NULL,
     category VARCHAR(100),
     background LONGBLOB,
+    background_mime VARCHAR(50),
     avatar LONGBLOB,
-    fk_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    avatar_mime VARCHAR(50),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE roles (
@@ -60,6 +63,7 @@ CREATE TABLE posts (
     community_id INT,
     text TEXT,
     image LONGBLOB,
+    mime VARCHAR(50),
     exclusive BOOLEAN DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (author_id) REFERENCES users(user_id) ON DELETE CASCADE,
@@ -99,6 +103,7 @@ CREATE TABLE conversations (
     community_id INT,
     name VARCHAR(255),
     avatar LONGBLOB,
+    mime VARCHAR(50),
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE
 );
 
@@ -117,6 +122,7 @@ CREATE TABLE messages (
     user_id INT NOT NULL,
     text TEXT,
     image LONGBLOB,
+    mime VARCHAR(50),
     sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE

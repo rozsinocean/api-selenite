@@ -1,14 +1,6 @@
 <?php
 
 class Post {
-    public $post_id;
-    public $author_id;
-    public $community_id;
-    public $text;
-    public $image;
-    public $exclusive;
-    public $created_at;
-
     private $db;
 
     public function __construct($db) {
@@ -34,36 +26,41 @@ class Post {
     }
 
     public function savePostData($data) {
-        if (isset($data['post_id'])) {
+        if (!empty($data['post_id'])) {
             $stmt = $this->db->prepare("
                 UPDATE posts
-                SET
-                    community_id = :community_id,
+                SET community_id = :community_id,
                     text = :text,
                     image = :image,
+                    mime = :mime,
                     exclusive = :exclusive
-                WHERE post_id = :post_id
+                WHERE post_id = :post_id AND author_id = :author_id
             ");
-            $stmt->execute([
+            $success = $stmt->execute([
                 'community_id' => $data['community_id'] ?? null,
-                'text' => $data['text'] ?? null,
-                'image' => $data['image'] ?? null,
-                'exclusive' => $data['exclusive'] ?? 0,
-                'post_id' => $data['post_id']
+                'text'         => $data['text'] ?? null,
+                'image'        => $data['image'] ?? null,
+                'mime'         => $data['mime'] ?? null,
+                'exclusive'    => $data['exclusive'] ?? 0,
+                'post_id'      => $data['post_id'],
+                'author_id'    => $data['author_id']
             ]);
         } else {
             $stmt = $this->db->prepare("
-                INSERT INTO posts (author_id, community_id, text, image, exclusive)
-                VALUES (:author_id, :community_id, :text, :image, :exclusive)
+                INSERT INTO posts (author_id, community_id, text, image, mime, exclusive)
+                VALUES (:author_id, :community_id, :text, :image, :mime, :exclusive)
             ");
-            $stmt->execute([
-                'author_id' => $data['author_id'],
+            $success = $stmt->execute([
+                'author_id'    => $data['author_id'],
                 'community_id' => $data['community_id'] ?? null,
-                'text' => $data['text'] ?? null,
-                'image' => $data['image'] ?? null,
-                'exclusive' => $data['exclusive'] ?? 0
+                'text'         => $data['text'] ?? null,
+                'image'        => $data['image'] ?? null,
+                'mime'         => $data['mime'] ?? null,
+                'exclusive'    => $data['exclusive'] ?? 0
             ]);
         }
+
+        return $success;
     }
 
     public function removePost($id) {
