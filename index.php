@@ -34,8 +34,15 @@ $authController = new AuthController($db);
 require_once 'controllers/PostController.php';
 $postController = new PostController($db);
 
+require_once 'controllers/LikeController.php';
+$likeController = new LikeController($db);
+
+require_once 'controllers/CommentController.php';
+$commentController = new CommentController($db);
 
 // Routes
 require_once 'routes/user_routes.php';
 require_once 'routes/auth_routes.php';
 require_once 'routes/post_routes.php';
+require_once 'routes/like_routes.php';
+require_once 'routes/comment_routes.php';
