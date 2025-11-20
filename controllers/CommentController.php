@@ -13,18 +13,8 @@ class CommentController {
         $this->post = new Post($db);
     }
 
-    private function requireAuth() {
-        $user = getAuthUser(TOKEN_SECRET);
-        if (!$user) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid or missing token']);
-            exit;
-        }
-        return $user;
-    }
-
     public function createComment($params) {
-        $user = $this->requireAuth();
+        $user = requireAuth();
 
         $filteredData = [
             'user_id'   => $user['id'],
@@ -50,7 +40,7 @@ class CommentController {
     }
 
     public function getCommentsByPost($params) {
-        $this->requireAuth();
+        requireAuth();
         
         $filteredData = [
             'post_id' => filter_var($params['post_id'] ?? null, FILTER_VALIDATE_INT),
@@ -80,7 +70,7 @@ class CommentController {
     }
 
     public function deleteComment($params) {
-        $user = $this->requireAuth();
+        $user = requireAuth();
 
         $filteredData = [
             'user_id'   => $user['id'],

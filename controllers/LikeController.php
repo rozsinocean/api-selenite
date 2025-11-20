@@ -10,18 +10,8 @@ class LikeController {
         $this->like = new Like($db);
     }
 
-    private function requireAuth() {
-        $user = getAuthUser(TOKEN_SECRET);
-        if (!$user) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid or missing token']);
-            exit;
-        }
-        return $user;
-    }
-
     public function addLike($params) {
-        $user = $this->requireAuth();
+        $user = requireAuth();
         $postId = filter_var($params['post_id'], FILTER_VALIDATE_INT);
         if ($postId === false) {
             http_response_code(400);
@@ -32,7 +22,7 @@ class LikeController {
     }
 
     public function removeLike($params) {
-        $user = $this->requireAuth();
+        $user = requireAuth();
         $postId = filter_var($params['post_id'], FILTER_VALIDATE_INT);
         if ($postId === false) {
             http_response_code(400);
@@ -42,7 +32,7 @@ class LikeController {
     }
 
     public function countLikes($params) {
-        $this->requireAuth();
+        requireAuth();
         $postId = filter_var($params['post_id'], FILTER_VALIDATE_INT);
         if ($postId === false) {
             http_response_code(400);
@@ -52,7 +42,7 @@ class LikeController {
     }
 
     public function isLiked($params) {
-        $user = $this->requireAuth();
+        $user = requireAuth();
         $postId = filter_var($params['post_id'], FILTER_VALIDATE_INT);
         if ($postId === false) {
             http_response_code(400);
@@ -62,7 +52,7 @@ class LikeController {
     }
 
     public function getLikesByUser($params) {
-        $this->requireAuth();
+        requireAuth();
         $userId = filter_var($params['user_id'], FILTER_VALIDATE_INT);
         if ($userId === false) {
             http_response_code(400);
