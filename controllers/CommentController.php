@@ -1,25 +1,33 @@
 <?php
 
 require_once 'models/Comment.php';
+require_once 'models/Post.php';
 require_once 'utils/token.php';
 
 class CommentController {
     private $comment;
+    private $post;
 
     public function __construct($db) {
         $this->comment = new Comment($db);
+        $this->post = new Post($db);
     }
 
-    public function createComment($params) {
-        $userData = getAuthUser(TOKEN_SECRET);
-        if (!$userData) {
+    private function requireAuth() {
+        $user = getAuthUser(TOKEN_SECRET);
+        if (!$user) {
             http_response_code(401);
             echo json_encode(['error' => 'Invalid or missing token']);
             exit;
         }
+        return $user;
+    }
+
+    public function createComment($params) {
+        $user = $this->requireAuth();
 
         $filteredData = [
-            'user_id'   => $userData['id'],
+            'user_id'   => $user['id'],
             'post_id'   => filter_var($params['post_id'] ?? null, FILTER_VALIDATE_INT),
             'text'      => !empty($params['text']) ? filter_var($params['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
         ];
@@ -30,18 +38,19 @@ class CommentController {
             exit;
         }
 
+        if (!$this->post->postExists($filteredData['post_id'])) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Post not found']);
+            exit;
+        }
+
         $newId = $this->comment->createComment($filteredData);
 
         return ['message' => 'Comment added', 'comment_id' => $newId];
     }
 
     public function getCommentsByPost($params) {
-        $userData = getAuthUser(TOKEN_SECRET);
-        if (!$userData) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid or missing token']);
-            exit;
-        }
+        $this->requireAuth();
         
         $filteredData = [
             'post_id' => filter_var($params['post_id'] ?? null, FILTER_VALIDATE_INT),
@@ -71,14 +80,10 @@ class CommentController {
     }
 
     public function deleteComment($params) {
-        $userData = getAuthUser(TOKEN_SECRET);
-        if (!$userData) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid or missing token']);
-            exit;
-        }
+        $user = $this->requireAuth();
 
         $filteredData = [
+            'user_id'   => $user['id'],
             'comment_id' => filter_var($params['comment_id'] ?? null, FILTER_VALIDATE_INT),
         ];
 
@@ -88,7 +93,7 @@ class CommentController {
             exit;
         }
 
-        $success = $this->comment->deleteComment($filteredData['comment_id'], $userData['id']);
+        $success = $this->comment->deleteComment($filteredData);
 
         return ['deleted' => $success ? true : false];
     }

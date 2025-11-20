@@ -17,6 +17,7 @@ class Comment {
             'user_id' => $data['user_id'],
             'text' => $data['text']
         ]);
+
         return $this->db->lastInsertId();
     }
 
@@ -29,17 +30,18 @@ class Comment {
             ORDER BY c.created_at ASC
         ");
         $stmt->execute(['post_id' => $postId]);
+        
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function deleteComment($commentId, $userId) {
+    public function deleteComment($data) {
         $stmt = $this->db->prepare("
             DELETE FROM comments 
             WHERE comment_id = :comment_id AND user_id = :user_id
         ");
         return $stmt->execute([
-            'comment_id' => $commentId,
-            'user_id' => $userId
+            'comment_id' => $data['comment_id'],
+            'user_id' => $data['user_id'],
         ]);
     }
 }
