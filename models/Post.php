@@ -38,12 +38,12 @@ class Post {
             ");
             $success = $stmt->execute([
                 'community_id' => $data['community_id'] ?? null,
-                'text'         => $data['text'] ?? null,
-                'image'        => $data['image'] ?? null,
-                'mime'         => $data['mime'] ?? null,
-                'exclusive'    => $data['exclusive'] ?? 0,
-                'post_id'      => $data['post_id'],
-                'author_id'    => $data['author_id']
+                'text' => $data['text'] ?? null,
+                'image' => $data['image'] ?? null,
+                'mime' => $data['mime'] ?? null,
+                'exclusive' => $data['exclusive'] ?? 0,
+                'post_id' => $data['post_id'],
+                'author_id' => $data['author_id']
             ]);
         } else {
             $stmt = $this->db->prepare("
@@ -51,12 +51,12 @@ class Post {
                 VALUES (:author_id, :community_id, :text, :image, :mime, :exclusive)
             ");
             $success = $stmt->execute([
-                'author_id'    => $data['author_id'],
+                'author_id' => $data['author_id'],
                 'community_id' => $data['community_id'] ?? null,
-                'text'         => $data['text'] ?? null,
-                'image'        => $data['image'] ?? null,
-                'mime'         => $data['mime'] ?? null,
-                'exclusive'    => $data['exclusive'] ?? 0
+                'text' => $data['text'] ?? null,
+                'image' => $data['image'] ?? null,
+                'mime' => $data['mime'] ?? null,
+                'exclusive' => $data['exclusive'] ?? 0
             ]);
         }
 

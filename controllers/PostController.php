@@ -3,23 +3,33 @@
 require_once 'utils/token.php';
 require_once 'models/Post.php';
 require_once 'models/Like.php';
+require_once 'models/Comment.php';
+require_once 'models/Community.php';
+require_once 'models/User.php';
 
 class PostController {
     private $db;
     private $post;
     private $like;
+    private $comment;
+    private $community;
+    private $user;
 
     public function __construct($db) {
         $this->db = $db;
         $this->post = new Post($db);
         $this->like = new Like($db);
+        $this->comment = new Comment($db);
+        $this->community = new Community($db);
+        $this->user = new User($db);
     }
 
     public function putPostData($data) {
         $userData = requireAuth();
 
         $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
-        $mime = !empty($data['mime']) ? filter_var($data['mime'], FILTER_SANITIZE_STRING) : null;
+        $mime = !empty($data['mime']) ? trim($data['mime']) : null;
+
         if ($mime && !in_array($mime, $allowedMimes, true)) {
             http_response_code(400);
             echo json_encode(['error' => 'Unsupported image type']);
@@ -27,13 +37,13 @@ class PostController {
         }
 
         $filteredData = [
-            'post_id'      => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
-            'author_id'    => $userData['id'],
+            'post_id' => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
+            'author_id' => $userData['id'],
             'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null,
-            'text'         => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'image'        => !empty($data['image']) ? base64_decode($data['image'], true) : null,
-            'mime'         => $mime,
-            'exclusive'    => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,
+            'text' => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'image' => !empty($data['image']) ? base64_decode($data['image'], true) : null,
+            'mime' => $mime,
+            'exclusive' => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,
         ];
 
         if (empty($filteredData['text']) && empty($filteredData['image'])) {
@@ -57,15 +67,24 @@ class PostController {
                 if (!empty($post['image'])) {
                     $post['image'] = base64_encode($post['image']);
                 }
-                if (!empty($post['mime'])) {
-                    $post['mime'] = $post['mime'];
-                }
 
-                $post['likes']    = $this->like->countLikes($post['post_id']);
+                $post['likes'] = $this->like->countLikes($post['post_id']);
                 $post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
 
-                if (!empty($post['text'])) {
-                    $post['text'] = $post['text'];
+                $post['comments'] = $this->comment->countComments($post['post_id']);
+
+                if (!empty($post['community_id'])) {
+                    $community = $this->community->findCommunityById($post['community_id']);
+                    if ($community) {
+                        $post['name'] = $community['name'];
+                        $post['avatar_mime'] = $community['avatar_mime'] ?? null;
+                    }
+                } else {
+                    $author = $this->user->findUserbyId($post['author_id']);
+                    if ($author) {
+                        $post['name'] = $author['name'];
+                        $post['avatar_mime'] = $author['avatar_mime'] ?? null;
+                    }
                 }
             }
 
@@ -103,16 +122,24 @@ class PostController {
             if (!empty($post['image'])) {
                 $post['image'] = base64_encode($post['image']);
             }
-            
-            if (!empty($post['mime'])) {
-                $post['mime'] = $post['mime'];
-            }
 
-            $post['likes']    = $this->like->countLikes($postId);
+            $post['likes'] = $this->like->countLikes($postId);
             $post['is_liked'] = $this->like->isLiked($userData['id'], $postId);
 
-            if (!empty($post['text'])) {
-                $post['text'] = $post['text'];
+            $post['comments'] = $this->comment->countComments($post['post_id']);
+            
+            if (!empty($post['community_id'])) {
+                $community = $this->community->findCommunityById($post['community_id']);
+                if ($community) {
+                    $post['name'] = $community['name'];
+                    $post['avatar_mime'] = $community['avatar_mime'] ?? null;
+                }
+            } else {
+                $author = $this->user->findUserbyId($post['author_id']);
+                if ($author) {
+                    $post['name'] = $author['name'];
+                    $post['avatar_mime'] = $author['avatar_mime'] ?? null;
+                }
             }
 
             $this->db->commit();
@@ -144,15 +171,16 @@ class PostController {
                 if (!empty($post['image'])) {
                     $post['image'] = base64_encode($post['image']);
                 }
-                if (!empty($post['mime'])) {
-                    $post['mime'] = $post['mime'];
-                }
 
-                $post['likes']    = $this->like->countLikes($post['post_id']);
+                $post['likes'] = $this->like->countLikes($post['post_id']);
                 $post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
 
-                if (!empty($post['text'])) {
-                    $post['text'] = $post['text'];
+                $post['comments'] = $this->comment->countComments($post['post_id']);
+
+                $author = $this->user->findUserbyId($post['author_id']);
+                if ($author) {
+                    $post['name'] = $author['name'];
+                    $post['avatar_mime'] = $author['avatar_mime'] ?? null;
                 }
             }
 

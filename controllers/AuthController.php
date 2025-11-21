@@ -12,12 +12,12 @@ class AuthController {
 
 	public function register($data) {
 		$filteredData = [
-			'name'       => filter_var($data['name'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-			'email'      => filter_var($data['email'] ?? '', FILTER_SANITIZE_EMAIL),
-			'password'   => $data['password'] ?? '',
-			'birth'      => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+			'name' => filter_var($data['name'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+			'email' => filter_var($data['email'] ?? '', FILTER_SANITIZE_EMAIL),
+			'password' => $data['password'] ?? '',
+			'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
 			'background' => !empty($data['background']) ? base64_decode($data['background']) : null,
-			'avatar'     => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
+			'avatar' => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
 		];
 		
 		if (strlen($filteredData['password']) < 6) {

@@ -32,28 +32,34 @@ class Community {
                 SET name = :name,
                     category = :category,
                     background = :background,
-                    avatar = :avatar
+                    background_mime = :background_mime,
+                    avatar = :avatar,
+                    avatar_mime = :avatar_mime
                 WHERE community_id = :community_id AND user_id = :user_id
             ");
             $stmt->execute([
                 'community_id' => $data['community_id'],
-                'user_id'      => $data['user_id'],
-                'name'         => $data['name'],
-                'category'     => $data['category'],
-                'background'   => $data['background'],
-                'avatar'       => $data['avatar']
+                'user_id' => $data['user_id'],
+                'name' => $data['name'],
+                'category' => $data['category'],
+                'background' => $data['background'],
+                'background_mime' => $data['background_mime'],
+                'avatar' => $data['avatar'],
+                'avatar_mime' => $data['avatar_mime']
             ]);
         } else {
             $stmt = $this->db->prepare("
-                INSERT INTO communities (user_id, name, category, background, avatar)
-                VALUES (:user_id, :name, :category, :background, :avatar)
+                INSERT INTO communities (user_id, name, category, background, background_mime, avatar, avatar_mime)
+                VALUES (:user_id, :name, :category, :background, :background_mime, :avatar, :avatar_mime)
             ");
             $stmt->execute([
-                'user_id'    => $data['user_id'],
-                'name'       => $data['name'],
-                'category'   => $data['category'],
+                'user_id' => $data['user_id'],
+                'name' => $data['name'],
+                'category' => $data['category'],
                 'background' => $data['background'],
-                'avatar'     => $data['avatar']
+                'background_mime' => $data['background_mime'],
+                'avatar' => $data['avatar'],
+                'avatar_mime' => $data['avatar_mime']
             ]);
         }
     }

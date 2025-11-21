@@ -4,24 +4,40 @@ require_once 'utils/token.php';
 require_once 'models/Community.php';
 
 class CommunityController {
-    private $db;
     private $community;
 
     public function __construct($db) {
-        $this->db = $db;
         $this->community = new Community($db);
     }
 
     public function putCommunityData($data) {
         $userData = requireAuth();
 
+        $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
+        $backgroundMime = !empty($data['background_mime']) ? trim($data['background_mime']) : null;
+        $avatarMime = !empty($data['avatar_mime']) ? trim($data['avatar_mime']) : null;
+
+        if ($backgroundMime && !in_array($backgroundMime, $allowedMimes, true)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Unsupported background image type']);
+            exit;
+        }
+
+        if ($avatarMime && !in_array($avatarMime, $allowedMimes, true)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Unsupported avatar image type']);
+            exit;
+        }
+
         $filteredData = [
             'community_id' => filter_var($data['community_id'] ?? null, FILTER_VALIDATE_INT),
-            'user_id'      => $userData['id'], // always set from auth
-            'name'         => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'category'     => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'background'   => !empty($data['background']) ? base64_decode($data['background']) : null,
-            'avatar'       => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
+            'user_id' => $userData['id'],
+            'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'background' => !empty($data['background']) ? base64_decode($data['background']) : null,
+            'background_mime' => $backgroundMime,
+            'avatar' => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
+            'avatar_mime' => $avatarMime,
         ];
 
         if (empty($filteredData['name']) || empty($filteredData['category'])) {
@@ -46,7 +62,7 @@ class CommunityController {
                 $community['background'] = base64_encode($community['background']);
             }
         }
-        return $communities ?: [];
+        return $communities;
     }
 
     public function getCommunityById($params) {

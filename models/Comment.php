@@ -33,6 +33,16 @@ class Comment {
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    
+    public function countComments($postId) {
+        $stmt = $this->db->prepare("
+            SELECT COUNT(*) AS total FROM comments
+            WHERE post_id = :post_id
+        ");
+        $stmt->execute(['post_id' => $postId]);
+
+        return (int)$stmt->fetchColumn();
+    }
 
     public function deleteComment($data) {
         $stmt = $this->db->prepare("
