@@ -13,13 +13,13 @@ class User {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findUserbyId($id) {
+    public function findUserById($id) {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE user_id = :id");
         $stmt->execute(['id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function findUserbyEmail($email) {
+    public function findUserByEmail($email) {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE email = :email");
         $stmt->execute(['email' => $email]);
         return $stmt->fetch(PDO::FETCH_ASSOC);

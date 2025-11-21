@@ -80,7 +80,7 @@ class PostController {
                         $post['avatar_mime'] = $community['avatar_mime'] ?? null;
                     }
                 } else {
-                    $author = $this->user->findUserbyId($post['author_id']);
+                    $author = $this->user->findUserById($post['author_id']);
                     if ($author) {
                         $post['name'] = $author['name'];
                         $post['avatar_mime'] = $author['avatar_mime'] ?? null;
@@ -135,7 +135,7 @@ class PostController {
                     $post['avatar_mime'] = $community['avatar_mime'] ?? null;
                 }
             } else {
-                $author = $this->user->findUserbyId($post['author_id']);
+                $author = $this->user->findUserById($post['author_id']);
                 if ($author) {
                     $post['name'] = $author['name'];
                     $post['avatar_mime'] = $author['avatar_mime'] ?? null;
@@ -177,7 +177,7 @@ class PostController {
 
                 $post['comments'] = $this->comment->countComments($post['post_id']);
 
-                $author = $this->user->findUserbyId($post['author_id']);
+                $author = $this->user->findUserById($post['author_id']);
                 if ($author) {
                     $post['name'] = $author['name'];
                     $post['avatar_mime'] = $author['avatar_mime'] ?? null;

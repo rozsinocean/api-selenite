@@ -90,7 +90,7 @@ class UserController {
                 exit;
             }
 
-            $user = $this->user->findUserbyId($userId);
+            $user = $this->user->findUserById($userId);
 
             if (!$user) {
                 http_response_code(404);
@@ -125,7 +125,7 @@ class UserController {
             exit;
         }
 
-        $user = $this->user->findUserbyId($userId);
+        $user = $this->user->findUserById($userId);
 
         if (!$user) {
             http_response_code(404);

@@ -38,7 +38,7 @@ class AuthController {
 
 	public function login($data) {
 		$email = filter_var($data['email'] ?? '', FILTER_SANITIZE_EMAIL);
-		$userFound = $this->user->findUserbyEmail($email);
+		$userFound = $this->user->findUserByEmail($email);
 
 		if (!$userFound || !password_verify($data['password'] ?? '', $userFound['password'])) {
 			http_response_code(400);
@@ -61,7 +61,7 @@ class AuthController {
         		exit;
     		}
 
-    		$userFound = $this->user->findUserbyId($userData['id']);
+    		$userFound = $this->user->findUserById($userData['id']);
 
 		return [
 			'user_id' => $userFound['user_id'],
