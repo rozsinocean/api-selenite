@@ -51,8 +51,8 @@ CREATE TABLE community_members (
     role_id INT,
     plan VARCHAR(100),
     active BOOLEAN DEFAULT TRUE,
-    start_date DATE,
-    end_date DATE,
+    start_date DATE DEFAULT (CURRENT_DATE),
+    end_date DATE DEFAULT (CURRENT_DATE),
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE,
     FOREIGN KEY (role_id) REFERENCES roles(role_id)
