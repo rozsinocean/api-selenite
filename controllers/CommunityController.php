@@ -13,7 +13,7 @@ class CommunityController {
     public function putCommunityData($data) {
         $userData = requireAuth();
 
-        $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
+        $allowedMimes = ['image/png', 'image/jpeg'];
         $backgroundMime = !empty($data['background_mime']) ? trim($data['background_mime']) : null;
         $avatarMime = !empty($data['avatar_mime']) ? trim($data['avatar_mime']) : null;
 
@@ -39,9 +39,9 @@ class CommunityController {
             'avatar_mime' => $avatarMime,
         ];
 
-        if (empty($filteredData['name']) || empty($filteredData['category'])) {
+        if (empty($filteredData['name'])) {
             http_response_code(400);
-            echo json_encode(['error' => 'Community must have a name and category']);
+            echo json_encode(['error' => 'Community must have a name']);
             exit;
         }
 
