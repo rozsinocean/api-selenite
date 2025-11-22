@@ -9,8 +9,9 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     background LONGBLOB,
+    background_mime VARCHAR(50),
     avatar LONGBLOB,
-    mime VARCHAR(50),
+    avatar_mime VARCHAR(50),
     is_admin BOOLEAN DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
