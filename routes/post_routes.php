@@ -35,5 +35,11 @@ if ($requestUri == "/$api/posts") {
 	} else {
 		sendResponse405();
 	}
+} elseif (preg_match("#^/$api/posts/community/(\d+)$#", $requestUri, $matches)) {
+	$communityId = (int)$matches[1];
+	if ($requestMethod === "GET") {
+		echo json_encode($postController->getPostsByCommunity(['community_id' => $communityId]));
+	} else {
+		sendResponse405();
+	}
 }
-

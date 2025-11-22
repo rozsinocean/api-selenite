@@ -194,6 +194,45 @@ class PostController {
         }
     }
 
+    public function getPostsByCommunity($params) {
+        try {
+            $this->db->beginTransaction();
+
+            $userData = requireAuth();
+            $communityId = filter_var($params['community_id'] ?? null, FILTER_VALIDATE_INT);
+
+            if ($communityId <= 0) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Invalid community ID' . $communityId]);
+                exit;
+            }
+
+            $posts = $this->post->findPostsByCommunity($communityId);
+
+            foreach ($posts as &$post) {
+                if (!empty($post['image'])) {
+                    $post['image'] = base64_encode($post['image']);
+                }
+
+                $post['likes'] = $this->like->countLikes($post['post_id']);
+                $post['is_liked'] = $this->like->isLiked($userData['id'], $post['post_id']);
+                $post['comments'] = $this->comment->countComments($post['post_id']);
+
+                $community = $this->community->findCommunityById($post['community_id']);
+                $post['name'] = $community['name'];
+                $post['avatar_mime'] = $community['avatar_mime'] ?? null;
+            }
+
+            $this->db->commit();
+            return $posts;
+
+        } catch (Exception $err) {
+            $this->db->rollBack();
+            http_response_code(500);
+            echo json_encode(['error' => $err->getMessage()]);
+        }
+    }
+
     public function deletePostById($params) {
         $userData = requireAuth();
         $postId = filter_var($params['post_id'] ?? null, FILTER_VALIDATE_INT);

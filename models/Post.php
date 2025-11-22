@@ -25,6 +25,12 @@ class Post {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function findPostsByCommunity($communityId) {
+        $stmt = $this->db->prepare("SELECT * FROM posts WHERE community_id = :community_id");
+        $stmt->execute(['community_id' => $communityId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function savePostData($data) {
         if (!empty($data['post_id'])) {
             $stmt = $this->db->prepare("
