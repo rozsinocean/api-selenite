@@ -38,7 +38,6 @@ class Community {
                 WHERE community_id = :community_id AND user_id = :user_id
             ");
             $stmt->execute([
-                'community_id' => $data['community_id'],
                 'user_id' => $data['user_id'],
                 'name' => $data['name'],
                 'category' => $data['category'],

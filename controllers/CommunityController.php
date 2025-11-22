@@ -30,7 +30,6 @@ class CommunityController {
         }
 
         $filteredData = [
-            'community_id' => filter_var($data['community_id'] ?? null, FILTER_VALIDATE_INT),
             'user_id' => $userData['id'],
             'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
             'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
