@@ -67,6 +67,7 @@ class AuthController {
 			'user_id' => $userFound['user_id'],
 			'name' => $userFound['name'],
 			'avatar' => $userFound['avatar'] ?? null,
+			'avatar_mime' => $userFound['avatar_mime'] ?? null,
 			'is_admin' => $userFound['is_admin']
 		];
     	}

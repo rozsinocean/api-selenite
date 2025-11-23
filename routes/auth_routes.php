@@ -11,6 +11,6 @@ if ($requestMethod == 'POST') {
 	}
 } elseif ($requestMethod == 'GET') {
 	if ($requestUri == "/$api/auth/verify") {
-		echo json_encode($authController->verify($input));
+		echo json_encode($authController->verify());
 	}
 }

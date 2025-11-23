@@ -15,7 +15,7 @@ if ($requestUri == "/$api/") {
             echo json_encode($userController->getAllUsers());
             break;
         case "POST":
-            $userController->putUserData($input);
+            echo json_encode($userController->putUserData($input));
             break;
         default:
             sendResponse405();
@@ -25,17 +25,16 @@ if ($requestUri == "/$api/") {
     $userId = (int)$matches[1];
     switch ($requestMethod) {
         case "GET":
-            $userController->getUserById($userId);
+            echo json_encode($userController->getUserById(['user_id' => $userId]));
             break;
         case "PUT":
-            $userController->putUserData(array_merge($input, ['user_id' => $userId]));
+            echo json_encode($userController->putUserData(array_merge($input, ['user_id' => $userId])));
             break;
         case "DELETE":
-            $userController->deleteUserById($userId);
+            echo json_encode($userController->deleteUserById($userId));
             break;
         default:
             sendResponse405();
             break;
     }
 }
-
