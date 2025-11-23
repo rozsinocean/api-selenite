@@ -90,11 +90,11 @@ CREATE TABLE evaluations (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE followers (
-    follower_id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE follows (
     user_id INT NOT NULL,
     follows_user_id INT NOT NULL,
     start_date DATE DEFAULT (CURRENT_DATE),
+    PRIMARY KEY (user_id, follows_user_id),
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (follows_user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );

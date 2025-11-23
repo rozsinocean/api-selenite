@@ -40,6 +40,9 @@ $likeController = new LikeController($db);
 require_once 'controllers/CommunityController.php';
 $communityController = new CommunityController($db);
 
+require_once 'controllers/FollowController.php';
+$followController = new FollowController($db);
+
 // Routes
 require_once 'routes/user_routes.php';
 require_once 'routes/auth_routes.php';
@@ -47,3 +50,4 @@ require_once 'routes/post_routes.php';
 require_once 'routes/like_routes.php';
 require_once 'routes/comment_routes.php';
 require_once 'routes/community_routes.php';
+require_once 'routes/follow_routes.php';
