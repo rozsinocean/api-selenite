@@ -2,9 +2,6 @@
 
 if ($requestUri == "/$api/comments") {
     switch ($requestMethod) {
-        case "GET":
-            echo json_encode($commentController->getCommentsByPost($input));
-            break;
         case "POST":
             echo json_encode($commentController->createComment($input));
             break;
@@ -14,10 +11,13 @@ if ($requestUri == "/$api/comments") {
     }
 }
 elseif (preg_match("#^/$api/comments/(\d+)$#", $requestUri, $matches)) {
-    $commentId = (int)$matches[1];
+    $id = (int)$matches[1];
     switch ($requestMethod) {
+        case "GET":
+            echo json_encode($commentController->getCommentsByPost(['post_id' => $id]));
+            break;
         case "DELETE":
-            echo json_encode($commentController->deleteComment(['comment_id' => $commentId]));
+            echo json_encode($commentController->deleteComment(['comment_id' => $id]));
             break;
         default:
             sendResponse405();
