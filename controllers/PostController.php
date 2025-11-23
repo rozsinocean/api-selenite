@@ -1,6 +1,7 @@
 <?php
 
 require_once 'utils/token.php';
+require_once 'utils/image_verification.php';
 require_once 'models/Post.php';
 require_once 'models/Like.php';
 require_once 'models/Comment.php';
@@ -27,22 +28,15 @@ class PostController {
     public function putPostData($data) {
         $userData = requireAuth();
 
-        $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
-        $mime = !empty($data['mime']) ? trim($data['mime']) : null;
-
-        if ($mime && !in_array($mime, $allowedMimes, true)) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Unsupported image type']);
-            exit;
-        }
+        list($decodedImage, $imageMime) = imageVerification($data['image'], $data['mime'], 'avatar');
 
         $filteredData = [
             'post_id' => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
             'author_id' => $userData['id'],
             'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null,
             'text' => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'image' => !empty($data['image']) ? base64_decode($data['image'], true) : null,
-            'mime' => $mime,
+            'image' => !empty($data['image']) ? $decodedImage : null,
+            'mime' => $imageMime,
             'exclusive' => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,
         ];
 

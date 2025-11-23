@@ -1,6 +1,7 @@
 <?php
 
 require_once 'utils/token.php';
+require_once 'utils/image_verification.php';
 require_once 'models/Community.php';
 
 class CommunityController {
@@ -12,30 +13,18 @@ class CommunityController {
 
     public function putCommunityData($data) {
         $userData = requireAuth();
+        
+        list($decodedBackground, $backgroundMime) = imageVerification($data['background'], $data['background_mime'], 'background');
+        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
 
-        $allowedMimes = ['image/png', 'image/jpeg'];
-        $backgroundMime = !empty($data['background_mime']) ? trim($data['background_mime']) : null;
-        $avatarMime = !empty($data['avatar_mime']) ? trim($data['avatar_mime']) : null;
-
-        if ($backgroundMime && !in_array($backgroundMime, $allowedMimes, true)) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Unsupported background image type']);
-            exit;
-        }
-
-        if ($avatarMime && !in_array($avatarMime, $allowedMimes, true)) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Unsupported avatar image type']);
-            exit;
-        }
 
         $filteredData = [
             'user_id' => $userData['id'],
             'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
             'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'background' => !empty($data['background']) ? base64_decode($data['background']) : null,
+            'background' => !empty($data['background']) ? $decodedBackground : null,
             'background_mime' => $backgroundMime,
-            'avatar' => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
+            'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
             'avatar_mime' => $avatarMime,
         ];
 

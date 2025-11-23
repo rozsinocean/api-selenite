@@ -1,6 +1,7 @@
 <?php
 
 require_once 'utils/token.php';
+require_once 'utils/image_verification.php';
 require_once 'models/User.php';
 
 class UserController {
@@ -13,21 +14,8 @@ class UserController {
     }
 
     public function putUserData($data) {
-        $allowedMimes = ['image/png', 'image/jpeg', 'image/gif'];
-        $backgroundMime = !empty($data['background_mime']) ? trim($data['background_mime']) : null;
-        $avatarMime = !empty($data['avatar_mime']) ? trim($data['avatar_mime']) : null;
-
-        if ($backgroundMime && !in_array($backgroundMime, $allowedMimes, true)) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Unsupported background image type']);
-            exit;
-        }
-
-        if ($avatarMime && !in_array($avatarMime, $allowedMimes, true)) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Unsupported avatar image type']);
-            exit;
-        }
+        list($decodedBackground, $backgroundMime) = imageVerification($data['background'], $data['background_mime'], 'background');
+        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
 
         $filteredData = [
             'user_id' => filter_var($data['user_id'] ?? null, FILTER_VALIDATE_INT),
@@ -35,9 +23,9 @@ class UserController {
             'email' => !empty($data['email']) ? filter_var($data['email'], FILTER_SANITIZE_EMAIL) : null,
             'password' => !empty($data['password']) ? $data['password'] : null,
             'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'background' => !empty($data['background']) ? base64_decode($data['background']) : null,
+            'background' => !empty($data['background']) ? $decodedBackground : null,
             'background_mime' => $backgroundMime,
-            'avatar' => !empty($data['avatar']) ? base64_decode($data['avatar']) : null,
+            'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
             'avatar_mime' => $avatarMime,
         ];
 
