@@ -1,6 +1,6 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS `selenite-db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `selenite-db`;
+CREATE DATABASE IF NOT EXISTS `db-selenite` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `db-selenite`;
 
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,

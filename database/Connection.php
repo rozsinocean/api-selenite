@@ -1,5 +1,5 @@
 <?php
-
+require_once 'config.php';
 class Connection{
 	protected $db;
 
@@ -9,10 +9,10 @@ class Connection{
 	private $dbname;
 
 	public function __construct() {
-		$this->host = "localhost";
-		$this->user = "root";
-		$this->password = "";
-		$this->dbname = "selenite-db";
+		$this->host = HOST;
+		$this->user = USER;
+		$this->password = PASSWORD;
+		$this->dbname = DBNAME;
 	}
 
 	public function connect() {
