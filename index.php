@@ -37,6 +37,9 @@ $postController = new PostController($db);
 require_once 'controllers/LikeController.php';
 $likeController = new LikeController($db);
 
+require_once 'controllers/CommentController.php';
+$commentController = new CommentController($db);
+
 require_once 'controllers/CommunityController.php';
 $communityController = new CommunityController($db);
 
