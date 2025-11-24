@@ -81,15 +81,6 @@ CREATE TABLE comments (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE evaluations (
-    evaluation_id INT AUTO_INCREMENT PRIMARY KEY,
-    community_id INT NOT NULL,
-    user_id INT NOT NULL,
-    rating INT CHECK (rating BETWEEN 1 AND 5),
-    FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-);
-
 CREATE TABLE follows (
     user_id INT NOT NULL,
     follows_user_id INT NOT NULL,
