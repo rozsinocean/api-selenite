@@ -125,6 +125,14 @@ CREATE TABLE notification_types (
     name VARCHAR(100) NOT NULL
 );
 
+INSERT INTO notification_types (name) VALUES
+('follow'),
+('like'),
+('comment'),
+('message'),
+('community_post');
+
+
 CREATE TABLE notifications (
     notification_id INT AUTO_INCREMENT PRIMARY KEY,
     type_id INT NOT NULL,
