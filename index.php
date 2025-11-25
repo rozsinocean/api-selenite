@@ -46,6 +46,9 @@ $communityController = new CommunityController($db);
 require_once 'controllers/FollowController.php';
 $followController = new FollowController($db);
 
+require_once 'controllers/NotificationController.php'; //Need's to change
+$notificationController = new NotificationController($db);
+
 // Routes
 require_once 'routes/user_routes.php';
 require_once 'routes/auth_routes.php';
@@ -54,3 +57,4 @@ require_once 'routes/like_routes.php';
 require_once 'routes/comment_routes.php';
 require_once 'routes/community_routes.php';
 require_once 'routes/follow_routes.php';
+require_once 'routes/notification_routes.php';
