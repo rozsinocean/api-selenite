@@ -10,9 +10,18 @@ require_once 'database/Connection.php';
 $newConnection = new Connection();
 $db = $newConnection->connect();
 
+// Global functions
 function sendResponse405() {
     http_response_code(405);
     echo json_encode(["message" => "Method Not Allowed"]);
+}
+
+function requireId($id) {
+    if ($id === null) {
+        http_response_code(404);
+        echo json_encode(["error" => "Missing or invalid ID"]);
+        exit;
+    }
 }
 
 // Global variables
@@ -20,9 +29,9 @@ $api = 'api-selenite';
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : null;
+$id = isset($_GET['id']) && ctype_digit($_GET['id']) ? (int)$_GET['id'] : null;
 $requestMethod = $_SERVER['REQUEST_METHOD'];
-
 
 // Controllers
 require_once 'controllers/UserController.php';

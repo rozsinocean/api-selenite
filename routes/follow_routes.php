@@ -1,26 +1,42 @@
 <?php
 
-if ($requestUri == "/$api/follows" && $requestMethod == "GET") {
-    echo json_encode(value: $followController->getFollowing());
+switch ($endpoint) {
+    case 'follows':
+        if ($id === null) {
+            switch ($requestMethod) {
+                case 'GET':
+                    echo json_encode($followController->getFollowing());
+                    break;
+                default:
+                    sendResponse405();
+                    break;
+            }
+        } else {
+            requireId($id);
+            switch ($requestMethod) {
+                case 'POST':
+                    echo json_encode($followController->putFollowData(['follows_user_id' => $id]));
+                    break;
+                case 'DELETE':
+                    echo json_encode($followController->deleteFollowById(['follows_user_id' => $id]));
+                    break;
+                default:
+                    sendResponse405();
+                    break;
+            }
+        }
+        break;
 
-} elseif (preg_match("#^/$api/follows/(\d+)$#", $requestUri, $matches)) {
-    $id = (int)$matches[1];
-    switch ($requestMethod) {
-        case "POST":
-            echo json_encode($followController->putFollowData(['follows_user_id' => $id]));
-            break;
-        case "DELETE":
-            echo json_encode($followController->deleteFollowById(['follows_user_id' => $id]));
-            break;
-        default:
-            sendResponse405();
-            break;
-    }
-} elseif (preg_match("#^/$api/follows/check/(\d+)$#", $requestUri, $matches)) {
-    $followsUserId = (int)$matches[1];
-    echo json_encode($followController->checkFollowing(["follows_user_id"=> $followsUserId]));
+    case 'follows_check':
+        requireId($id);
+        echo json_encode($followController->checkFollowing(['follows_user_id' => $id]));
+        break;
 
-} elseif (preg_match("#^/$api/follows/count/(\d+)$#", $requestUri, $matches)) {
-    $followsUserId = (int)$matches[1];
-    echo json_encode($followController->getFollowerCount(['follows_user_id' => $followsUserId]));
+    case 'follows_count':
+        requireId($id);
+        echo json_encode($followController->getFollowerCount(['follows_user_id' => $id]));
+        break;
+
+    default:
+        break;
 }
