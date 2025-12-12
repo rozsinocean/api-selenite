@@ -1,7 +1,7 @@
 <?php
 
 switch ($endpoint) {
-    case 'community-members':
+    case 'community_members':
         if ($id === null) {
             switch ($requestMethod) {
                 case 'GET':
@@ -27,12 +27,12 @@ switch ($endpoint) {
         }
         break;
 
-    case 'community-members_check':
+    case 'community_members_check':
         requireId($id);
         echo json_encode($communityMemberController->checkMembership(['community_id' => $id]));
         break;
 
-    case 'community-members_count':
+    case 'community_members_count':
         requireId($id);
         echo json_encode($communityMemberController->getMemberCount(['community_id' => $id]));
         break;
