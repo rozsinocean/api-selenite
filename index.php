@@ -39,6 +39,10 @@ $endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : null;
 $id = isset($_GET['id']) && ctype_digit($_GET['id']) ? (int)$_GET['id'] : null;
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 
+if ($endpoint === 'root') {
+    echo json_encode(['message' => 'You are in the root']);
+}
+
 // Controllers
 require_once 'controllers/UserController.php';
 $userController = new UserController($db);
