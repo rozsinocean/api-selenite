@@ -7,10 +7,9 @@ class Notification {
         $this->db = $db;
     }
 
-    // Get all notifications for a user
     public function findNotificationsByUser($userId) {
         $stmt = $this->db->prepare("
-            SELECT n.notification_id, nt.name AS type, n.text, n.sent_at, un.read_flag
+            SELECT n.notification_id, nt.name AS type, n.sent_at, un.read_flag
             FROM user_notifications un
             JOIN notifications n ON un.notification_id = n.notification_id
             JOIN notification_types nt ON n.type_id = nt.type_id
@@ -21,20 +20,18 @@ class Notification {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Create a new notification
-    public function createNotification($typeId, $text) {
+    public function createNotification($typeId, $by_id) {
         $stmt = $this->db->prepare("
-            INSERT INTO notifications (type_id, text)
-            VALUES (:type_id, :text)
+            INSERT INTO notifications (type_id, by_id)
+            VALUES (:type_id, :by_id)
         ");
         $stmt->execute([
             'type_id' => $typeId,
-            'text' => $text
+            'by_id' => $by_id
         ]);
         return $this->db->lastInsertId();
     }
 
-    // Assign notification to a user
     public function assignNotificationToUser($userId, $notificationId) {
         $stmt = $this->db->prepare("
             INSERT INTO user_notifications (user_id, notification_id)
@@ -45,8 +42,30 @@ class Notification {
             'notification_id' => $notificationId
         ]);
     }
+    
+    public function assignNotificationToCommunityMembers($communityId, $notificationId) {
+        $stmt = $this->db->prepare("
+            SELECT user_id 
+            FROM community_members 
+            WHERE community_id = :community_id
+            AND active = 1
+        ");
+        $stmt->execute(['community_id' => $communityId]);
+        $members = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-    // Mark notification as read
+        $insert = $this->db->prepare("
+            INSERT INTO user_notifications (user_id, notification_id)
+            VALUES (:user_id, :notification_id)
+        ");
+
+        foreach ($members as $userId) {
+            $insert->execute([
+                'user_id' => $userId,
+                'notification_id' => $notificationId
+            ]);
+        }
+    }
+
     public function markAsRead($userId, $notificationId) {
         $stmt = $this->db->prepare("
             UPDATE user_notifications

@@ -136,7 +136,7 @@ INSERT INTO notification_types (name) VALUES
 CREATE TABLE notifications (
     notification_id INT AUTO_INCREMENT PRIMARY KEY,
     type_id INT NOT NULL,
-    text TEXT,
+    by_id INT NOT,
     sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (type_id) REFERENCES notification_types(type_id)
 );

@@ -23,16 +23,21 @@ class NotificationController {
         requireAuth();
         
         $typeId = filter_var($data['type_id'], FILTER_VALIDATE_INT);
-        $text = filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $userId = filter_var($data['user_id'], FILTER_VALIDATE_INT);
+        $userId = !empty($data['user_id']) ? filter_var($data['user_id'], FILTER_VALIDATE_INT) : null;
+        $communityId = !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null;
 
-        if (!$typeId || !$text || !$userId) {
+        if (!($typeId || $userId) && !($typeId || $communityId)) {
             http_response_code(400);
             return ['error' => 'Invalid data'];
         }
-
-        $notificationId = $this->notification->createNotification($typeId, $text);
-        $this->notification->assignNotificationToUser($userId, $notificationId);
+        
+        $notificationId = $this->notification->createNotification($typeId, $userId);
+        
+        if ($userId) {
+            $this->notification->assignNotificationToUser($userId, $notificationId);
+        } else {
+            $this->notification->assignNotificationToCommunityMembers($communityId, $notificationId);
+        }
 
         return ['message' => 'Notification created successfully'];
     }

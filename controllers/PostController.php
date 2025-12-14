@@ -7,6 +7,7 @@ require_once 'models/Like.php';
 require_once 'models/Comment.php';
 require_once 'models/Community.php';
 require_once 'models/User.php';
+require_once 'controllers/NotificationController.php';
 
 class PostController {
     private $db;
@@ -15,6 +16,7 @@ class PostController {
     private $comment;
     private $community;
     private $user;
+    private $notificationController;
 
     public function __construct($db) {
         $this->db = $db;
@@ -23,19 +25,25 @@ class PostController {
         $this->comment = new Comment($db);
         $this->community = new Community($db);
         $this->user = new User($db);
+        $this->notificationController = new NotificationController($db);
     }
 
     public function putPostData($data) {
         $userData = requireAuth();
 
-        list($decodedImage, $imageMime) = imageVerification($data['image'], $data['mime'], 'avatar');
+        $decodedImage = null;
+        $imageMime = null;
 
+        if (!empty($data['image']) && !empty($data['mime'])) {
+            list($decodedImage, $imageMime) = imageVerification($data['image'], $data['mime'], 'avatar');
+        }
+        
         $filteredData = [
             'post_id' => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
             'author_id' => $userData['id'],
             'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null,
             'text' => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'image' => !empty($data['image']) ? $decodedImage : null,
+            'image' => $decodedImage,
             'mime' => $imageMime,
             'exclusive' => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,
         ];
@@ -44,6 +52,15 @@ class PostController {
             http_response_code(400);
             echo json_encode(['error' => 'Post must have text or image']);
             return;
+        }
+
+        if (!empty($filteredData['community_id'])) {
+            $notification = [
+                'type_id'=> 5,
+                'community_id'=> $filteredData['community_id'],
+            ];
+
+            $this->notificationController->createNotification($notification);
         }
 
         $this->post->savePostData($filteredData);
