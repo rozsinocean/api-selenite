@@ -88,12 +88,14 @@ class PostController {
                     $community = $this->community->findCommunityById($post['community_id']);
                     if ($community) {
                         $post['name'] = $community['name'];
+                        $post['avatar'] = base64_encode($community['avatar']) ?? null;
                         $post['avatar_mime'] = $community['avatar_mime'] ?? null;
                     }
                 } else {
                     $author = $this->user->findUserById($post['author_id']);
                     if ($author) {
                         $post['name'] = $author['name'];
+                        $post['avatar'] = base64_encode($author['avatar']) ?? null;
                         $post['avatar_mime'] = $author['avatar_mime'] ?? null;
                     }
                 }
@@ -143,12 +145,14 @@ class PostController {
                 $community = $this->community->findCommunityById($post['community_id']);
                 if ($community) {
                     $post['name'] = $community['name'];
+                    $post['avatar'] = base64_encode($community['avatar']) ?? null;
                     $post['avatar_mime'] = $community['avatar_mime'] ?? null;
                 }
             } else {
                 $author = $this->user->findUserById($post['author_id']);
                 if ($author) {
                     $post['name'] = $author['name'];
+                    $post['avatar'] = base64_encode($author['avatar']) ?? null;
                     $post['avatar_mime'] = $author['avatar_mime'] ?? null;
                 }
             }
@@ -191,6 +195,7 @@ class PostController {
                 $author = $this->user->findUserById($post['author_id']);
                 if ($author) {
                     $post['name'] = $author['name'];
+                    $post['avatar'] = base64_encode($author['avatar']) ?? null;
                     $post['avatar_mime'] = $author['avatar_mime'] ?? null;
                 }
             }
@@ -231,6 +236,7 @@ class PostController {
 
                 $community = $this->community->findCommunityById($post['community_id']);
                 $post['name'] = $community['name'];
+                $post['avatar'] = base64_encode($community['avatar']) ?? null;
                 $post['avatar_mime'] = $community['avatar_mime'] ?? null;
             }
 
