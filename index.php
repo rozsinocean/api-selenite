@@ -37,7 +37,7 @@ $input = json_decode(file_get_contents('php://input'), true);
 
 $endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : null;
 $id = isset($_GET['id']) && ctype_digit($_GET['id']) ? (int)$_GET['id'] : null;
-$requestMethod = isset($_GET['method']) && ctype_digit($_GET['id']) ? (int)$_GET['id'] : null;
+$requestMethod = isset($_GET['method']) ? trim($_GET['method']) : null;
 
 if ($endpoint === 'root') {
     echo json_encode(['message' => 'You are in the root']);
