@@ -39,6 +39,28 @@ class UserController {
         return ['message' => 'User saved successfully'];
     }
 
+    public function changeUserData($data) {
+        $userData = getUserIdFromToken();
+
+        list($decodedBackground, $backgroundMime) = imageVerification($data['background'], $data['background_mime'], 'background');
+        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
+
+        $filteredData = [
+            'user_id' => filter_var($userData['id'] ?? null, FILTER_VALIDATE_INT),
+            'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'email' => !empty($data['email']) ? filter_var($data['email'], FILTER_SANITIZE_EMAIL) : null,
+            'password' => !empty($data['password']) ? $data['password'] : null,
+            'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'background' => !empty($data['background']) ? $decodedBackground : null,
+            'background_mime' => $backgroundMime,
+            'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
+            'avatar_mime' => $avatarMime,
+        ];
+
+        $this->user->saveUserData($filteredData);
+        return ['message' => 'User changed successfully'];
+    }
+
     public function getAllUsers() {
         try {
             $this->db->beginTransaction();

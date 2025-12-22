@@ -9,6 +9,9 @@ if ($endpoint === 'users') {
             case 'POST':
                 echo json_encode($userController->putUserData($input));
                 break;
+            case 'PUT':
+                echo json_encode($userController->changeUserData($input));
+                break;
             default:
                 sendResponse405();
                 break;
@@ -18,9 +21,6 @@ if ($endpoint === 'users') {
         switch ($requestMethod) {
             case 'GET':
                 echo json_encode($userController->getUserById(['user_id' => $id]));
-                break;
-            case 'PUT':
-                echo json_encode($userController->putUserData(array_merge($input, ['user_id' => $id])));
                 break;
             case 'DELETE':
                 echo json_encode($userController->deleteUserById($id));

@@ -47,3 +47,8 @@ function requireAuth() {
     }
     return $user;
 }
+
+function getUserIdFromToken() {
+    $user = getAuthUser(TOKEN_SECRET);
+    return $user;
+}
