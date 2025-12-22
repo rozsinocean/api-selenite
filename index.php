@@ -27,11 +27,18 @@ function requireId($id) {
 // Global variables
 $api = 'api-selenite';
 
-$input = json_decode(file_get_contents('php://input'), true);
+$rawInput = file_get_contents('php://input');
+$input = json_decode($rawInput, true);
+$input = is_array($input) ? $input : [];
 
-$endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : null;
-$id = isset($_GET['id']) && ctype_digit($_GET['id']) ? (int)$_GET['id'] : null;
-$requestMethod = isset($_GET['method']) ? trim($_GET['method']) : null;
+$endpoint = filter_input(INPUT_GET, 'endpoint', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$endpoint = $endpoint !== null ? trim($endpoint) : null;
+
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$id = $id !== false ? $id : null;
+
+$requestMethod = filter_input(INPUT_GET, 'method', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$requestMethod = $requestMethod !== null ? strtoupper(trim($requestMethod)) : null;
 
 if ($endpoint === 'root') {
     echo json_encode(['message' => 'You are in the root']);
