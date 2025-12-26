@@ -53,22 +53,21 @@ class AuthController {
 	}
 
 	public function verify() {
-    		$userData = getAuthUser(TOKEN_SECRET);
+		$userData = requireAuth();
+		$userFound = $this->user->findUserById($userData['id']);
 
-    		if (!$userData) {
-        		http_response_code(401);
-        		echo json_encode(['error' => 'Invalid or missing token']);
-        		exit;
-    		}
-
-    		$userFound = $this->user->findUserById($userData['id']);
+		if (!$userFound) {
+			http_response_code(401);
+			echo json_encode(['error' => 'Invalid or missing token']);
+			exit;
+		}
 
 		return [
 			'user_id' => $userFound['user_id'],
 			'name' => $userFound['name'],
-			'avatar' => $userFound['avatar'] ?? null,
+			'avatar' => base64_encode($userFound['avatar']) ?? null,
 			'avatar_mime' => $userFound['avatar_mime'] ?? null,
 			'is_admin' => $userFound['is_admin']
 		];
-    	}
+    }
 }

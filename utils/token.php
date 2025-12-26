@@ -2,15 +2,29 @@
 
 const TOKEN_SECRET = 'selenite-secret';
 
+function base64url_encode($data) {
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function base64url_decode($data) {
+    $remainder = strlen($data) % 4;
+    if ($remainder) {
+        $data .= str_repeat('=', 4 - $remainder);
+    }
+    return base64_decode(strtr($data, '-_', '+/'));
+}
+
 function generateToken($payload, $secret, $expirySeconds = 604800) {
-    $header = base64_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+    $header = ['alg' => 'HS256', 'typ' => 'JWT'];
     $payload['exp'] = time() + $expirySeconds;
-    $payloadEncoded = base64_encode(json_encode($payload));
 
-    $signature = hash_hmac('sha256', "$header.$payloadEncoded", $secret, true);
-    $signatureEncoded = base64_encode($signature);
+    $headerEncoded = base64url_encode(json_encode($header));
+    $payloadEncoded = base64url_encode(json_encode($payload));
 
-    return "$header.$payloadEncoded.$signatureEncoded";
+    $signature = hash_hmac('sha256', "$headerEncoded.$payloadEncoded", $secret, true);
+    $signatureEncoded = base64url_encode($signature);
+
+    return "$headerEncoded.$payloadEncoded.$signatureEncoded";
 }
 
 function verifyToken($token, $secret) {
@@ -18,37 +32,47 @@ function verifyToken($token, $secret) {
     if (count($parts) !== 3) return false;
 
     [$header, $payload, $signature] = $parts;
-    $expected = base64_encode(hash_hmac('sha256', "$header.$payload", $secret, true));
+
+    $expected = base64url_encode(
+        hash_hmac('sha256', "$header.$payload", $secret, true)
+    );
 
     if (!hash_equals($expected, $signature)) return false;
 
-    $data = json_decode(base64_decode($payload), true);
-    if (!$data || $data['exp'] < time()) return false;
+    $data = json_decode(base64url_decode($payload), true);
+    if (!$data || ($data['exp'] ?? 0) < time()) return false;
 
     return $data;
 }
 
 function getAuthUser($secret) {
-    $headers = getallheaders();
+    $authHeader = null;
 
-    if (empty($headers['Authorization'])) return false;
-    if (!preg_match('/Bearer\s(\S+)/', $headers['Authorization'], $matches)) return false;
+    if (isset($_SERVER['Authorization'])) {
+        $authHeader = $_SERVER['Authorization'];
+    } elseif (isset($_SERVER['HTTP_AUTHORIZATION'])) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
+    } elseif (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        $authHeader = $headers['Authorization'] ?? null;
+    }
 
-    $token = $matches[1];
-    return verifyToken($token, $secret) ?: false;
+    if (!$authHeader || !preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
+        return false;
+    }
+
+    return verifyToken($matches[1], $secret) ?: false;
 }
 
 function requireAuth() {
     $user = getAuthUser(TOKEN_SECRET);
+
     if (!$user) {
+        header('Content-Type: application/json');
         http_response_code(401);
         echo json_encode(['error' => 'Invalid or missing token']);
         exit;
     }
-    return $user;
-}
 
-function getUserIdFromToken() {
-    $user = getAuthUser(TOKEN_SECRET);
     return $user;
 }

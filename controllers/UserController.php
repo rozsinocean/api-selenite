@@ -18,7 +18,6 @@ class UserController {
         list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
 
         $filteredData = [
-            'user_id' => filter_var($data['user_id'] ?? null, FILTER_VALIDATE_INT),
             'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
             'email' => !empty($data['email']) ? filter_var($data['email'], FILTER_SANITIZE_EMAIL) : null,
             'password' => !empty($data['password']) ? $data['password'] : null,
@@ -40,11 +39,11 @@ class UserController {
     }
 
     public function changeUserData($data) {
-        $userData = getUserIdFromToken();
+        $userData = requireAuth();
 
-        list($decodedBackground, $backgroundMime) = imageVerification($data['background'], $data['background_mime'], 'background');
-        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
-
+        list($decodedBackground, $backgroundMime) = imageVerification($data['background'] ?? null, $data['background_mime'] ?? null, 'background');
+        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'] ?? null, $data['avatar_mime'] ?? null, 'avatar');
+        
         $filteredData = [
             'user_id' => filter_var($userData['id'] ?? null, FILTER_VALIDATE_INT),
             'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
@@ -56,6 +55,12 @@ class UserController {
             'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
             'avatar_mime' => $avatarMime,
         ];
+
+        if (empty($userData['id'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'User require.']);
+            exit;
+        }
 
         $this->user->saveUserData($filteredData);
         return ['message' => 'User changed successfully'];
