@@ -55,6 +55,8 @@ class PostController {
         }
 
         if (!empty($filteredData['community_id'])) {
+            $filteredData['author_id'] = null;
+            
             $notification = [
                 'type_id'=> 5,
                 'community_id'=> $filteredData['community_id'],

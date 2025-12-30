@@ -26,7 +26,7 @@ class Post {
     }
 
     public function findPostsByCommunity($communityId) {
-        $stmt = $this->db->prepare("SELECT * FROM posts WHERE community_id = :community_id");
+        $stmt = $this->db->prepare("SELECT * FROM posts WHERE community_id = :community_id DESC");
         $stmt->execute(['community_id' => $communityId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

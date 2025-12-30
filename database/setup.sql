@@ -60,7 +60,7 @@ CREATE TABLE community_members (
 
 CREATE TABLE posts (
     post_id INT AUTO_INCREMENT PRIMARY KEY,
-    author_id INT NOT NULL,
+    author_id INT,
     community_id INT,
     text TEXT,
     image LONGBLOB,
