@@ -14,6 +14,9 @@ switch ($endpoint) {
         } else {
             requireId($id);
             switch ($requestMethod) {
+                case 'GET':
+                    echo json_encode($communityMemberController->getCommunitiesMembers(['community_id' => $id]));
+                    break;
                 case 'POST':
                     echo json_encode($communityMemberController->joinCommunity(['community_id' => $id]));
                     break;

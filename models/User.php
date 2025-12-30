@@ -25,6 +25,12 @@ class User {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function findUsersByCommunityId($id) {
+        $stmt = $this->db->prepare("SELECT u.user_id, u.name, u.avatar, u.avatar_mime FROM community_members m JOIN users u ON m.user_id = u.user_id WHERE m.community_id = :id and active = 1");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function saveUserData($data) {
         if (!empty($data['user_id'])) {
 

@@ -3,21 +3,41 @@
 require_once 'utils/token.php';
 require_once 'models/CommunityMember.php';
 require_once 'models/Community.php';
+require_once 'models/User.php';
 
 class CommunityMemberController {
     private $db;
     private $communityMember;
     private $community;
+    private $user;
 
     public function __construct($db) {
         $this->db = $db;
         $this->communityMember = new CommunityMember($db);
         $this->community = new Community($db);
+        $this->user = new User($db);
     }
 
     public function getMyCommunities() {
         $userData = requireAuth();
         return $this->communityMember->findUserCommunities($userData['id']);
+    }
+
+    public function getCommunitiesMembers($params) {
+        requireAuth();
+
+        $filteredData = [
+            'community_id' => filter_var($params['community_id'], FILTER_VALIDATE_INT),
+        ];
+        
+        $members = $this->user->findUsersByCommunityId($filteredData['community_id']);
+        foreach ($members as &$user) {
+            if (!empty($user['avatar'])) {
+                $user['avatar'] = base64_encode($user['avatar']);
+            }
+        }
+        
+        return $members;
     }
 
     public function checkMembership($params) {
