@@ -31,11 +31,11 @@ class NotificationController {
             return ['error' => 'Invalid data'];
         }
         
-        $notificationId = $this->notification->createNotification($typeId, $userId);
-        
         if ($userId) {
+            $notificationId = $this->notification->createNotification($typeId, $userId);
             $this->notification->assignNotificationToUser($userId, $notificationId);
         } else {
+            $notificationId = $this->notification->createNotification($typeId, $communityId);
             $this->notification->assignNotificationToCommunityMembers($communityId, $notificationId);
         }
 

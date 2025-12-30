@@ -9,10 +9,18 @@ class Notification {
 
     public function findNotificationsByUser($userId) {
         $stmt = $this->db->prepare("
-            SELECT n.notification_id, nt.name AS type, n.sent_at, un.read_flag
+            SELECT 
+                n.notification_id, 
+                nt.name AS type, 
+                n.sent_at, 
+                un.read_flag, 
+                n.by_id,
+                c.name AS community_name -- Adicionamos o nome da comunidade
             FROM user_notifications un
             JOIN notifications n ON un.notification_id = n.notification_id
             JOIN notification_types nt ON n.type_id = nt.type_id
+            -- Novo JOIN para buscar a comunidade baseada no by_id
+            LEFT JOIN communities c ON n.by_id = c.community_id 
             WHERE un.user_id = :user_id
             ORDER BY n.sent_at DESC
         ");
