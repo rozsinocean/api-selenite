@@ -3,14 +3,17 @@
 require_once 'utils/token.php';
 require_once 'utils/image_verification.php';
 require_once 'models/Community.php';
+require_once 'models/Conversation.php';
 
 class CommunityController {
     private $db;
     private $community;
+    private $conversation;
 
     public function __construct($db) {
         $this->db = $db;
         $this->community = new Community($db);
+        $this->conversation = new Conversation($db);
     }
 
     public function putCommunityData($data) {
@@ -39,14 +42,19 @@ class CommunityController {
                 exit;
             }
 
-            $communityFound = $this->community->findCommunityById($filteredData['community_id']);
-            
-            if ($communityFound['user_id'] == $filteredData['user_id']) {
-                $this->community->saveCommunityData($filteredData);
+            if (!empty($filteredData['community_id'])) {
+                $communityFound = $this->community->findCommunityById($filteredData['community_id']);
+                
+                if ($communityFound['user_id'] == $filteredData['user_id']) {
+                    $this->community->saveCommunityData($filteredData);
+                } else {
+                    http_response_code(400);
+                    echo json_encode(['error' => 'User must be the owner of the community']);
+                    exit;
+                }
             } else {
-                http_response_code(400);
-                echo json_encode(['error' => 'User must be the owner of the community']);
-                exit;
+                $communityId = $this->community->saveCommunityData($filteredData);
+                $this->conversation->saveConversation($communityId);
             }
             
             $this->db->commit();

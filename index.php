@@ -69,8 +69,14 @@ $followController = new FollowController($db);
 require_once 'controllers/CommunityMemberController.php';
 $communityMemberController = new CommunityMemberController($db);
 
-require_once 'controllers/NotificationController.php'; //Need's to change
+require_once 'controllers/NotificationController.php';
 $notificationController = new NotificationController($db);
+
+require_once 'controllers/ConversationController.php';
+$conversationController = new ConversationController($db);
+
+require_once 'controllers/MessageController.php';
+$messageController = new MessageController($db);
 
 // Routes
 require_once 'routes/user_routes.php';
@@ -82,3 +88,5 @@ require_once 'routes/community_routes.php';
 require_once 'routes/follow_routes.php';
 require_once 'routes/community_member_routes.php';
 require_once 'routes/notification_routes.php';
+require_once 'routes/conversation_routes.php';
+require_once 'routes/message_routes.php';

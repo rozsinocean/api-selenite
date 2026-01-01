@@ -92,20 +92,8 @@ CREATE TABLE follows (
 
 CREATE TABLE conversations (
     conversation_id INT AUTO_INCREMENT PRIMARY KEY,
-    community_id INT,
-    name VARCHAR(255),
-    avatar LONGBLOB,
-    mime VARCHAR(50),
+    community_id INT NOT NULL,
     FOREIGN KEY (community_id) REFERENCES communities(community_id) ON DELETE CASCADE
-);
-
-CREATE TABLE conversation_members (
-    conversation_id INT NOT NULL,
-    user_id INT NOT NULL,
-    joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (conversation_id, user_id),
-    FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE messages (
@@ -118,6 +106,15 @@ CREATE TABLE messages (
     sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE user_conversation_last_read (
+    user_id INT NOT NULL,
+    conversation_id INT NOT NULL,
+    last_read_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, conversation_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE
 );
 
 CREATE TABLE notification_types (
