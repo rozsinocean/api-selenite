@@ -54,10 +54,17 @@ class PostController {
             return;
         }
 
-        if (!empty($filteredData['community_id']) && $filteredData['exclusive'] == 0) {
+        if (!empty($filteredData['community_id'])) {
             $notification = [
-                'type_id'=> 5,
+                'type_id'=> 2,
                 'community_id'=> $filteredData['community_id'],
+            ];
+
+            $this->notificationController->createNotification($notification);
+        } else {
+            $notification = [
+                'type_id'=> 1,
+                'user_id'=> $filteredData['author_id'],
             ];
 
             $this->notificationController->createNotification($notification);

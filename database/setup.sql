@@ -126,10 +126,7 @@ CREATE TABLE notification_types (
 );
 
 INSERT INTO notification_types (name) VALUES
-('follow'),
-('like'),
-('comment'),
-('message'),
+('user_post'),
 ('community_post');
 
 

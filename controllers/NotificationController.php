@@ -12,13 +12,28 @@ class NotificationController {
         $this->notification = new Notification($db);
     }
 
-    // Get all notifications for logged-in user
     public function getUserNotifications() {
         $userData = requireAuth();
-        return $this->notification->findNotificationsByUser($userData['id']);
+        $notifications = $this->notification->findNotificationsByUser($userData['id']);
+
+        foreach ($notifications as &$notification) {
+            $rawAvatar = $notification['user_avatar'] ?? $notification['community_avatar'] ?? null;
+            $rawMime = $notification['user_mime'] ?? $notification['community_mime'] ?? null;
+
+            $notification['avatar'] = $rawAvatar ? base64_encode($rawAvatar) : null;
+            $notification['avatar_mime'] = $rawMime ?? null;
+
+            unset(
+                $notification['user_avatar'], 
+                $notification['community_avatar'], 
+                $notification['user_mime'], 
+                $notification['community_mime']
+            );
+        }
+
+        return $notifications;
     }
 
-    // Create and assign notification
     public function createNotification($data) {
         requireAuth();
         
@@ -33,7 +48,7 @@ class NotificationController {
         
         if ($userId) {
             $notificationId = $this->notification->createNotification($typeId, $userId);
-            $this->notification->assignNotificationToUser($userId, $notificationId);
+            $this->notification->assignNotificationToFollowers($userId, $notificationId);
         } else {
             $notificationId = $this->notification->createNotification($typeId, $communityId);
             $this->notification->assignNotificationToCommunityMembers($communityId, $notificationId);
@@ -42,7 +57,6 @@ class NotificationController {
         return ['message' => 'Notification created successfully'];
     }
 
-    // Mark as read
     public function markNotificationRead($params) {
         $userData = requireAuth();
         $notificationId = filter_var($params['notification_id'], FILTER_VALIDATE_INT);
