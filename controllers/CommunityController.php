@@ -5,37 +5,57 @@ require_once 'utils/image_verification.php';
 require_once 'models/Community.php';
 
 class CommunityController {
+    private $db;
     private $community;
 
     public function __construct($db) {
+        $this->db = $db;
         $this->community = new Community($db);
     }
 
     public function putCommunityData($data) {
-        $userData = requireAuth();
-        
-        list($decodedBackground, $backgroundMime) = imageVerification($data['background'], $data['background_mime'], 'background');
-        list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
+        try {
+            $this->db->beginTransaction();
+            $userData = requireAuth();
+            
+            list($decodedBackground, $backgroundMime) = imageVerification($data['background'] ?? null, $data['background_mime'] ?? null, 'background');
+            list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'] ?? null, $data['avatar_mime'] ?? null, 'avatar');
 
 
-        $filteredData = [
-            'user_id' => $userData['id'],
-            'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
-            'background' => !empty($data['background']) ? $decodedBackground : null,
-            'background_mime' => $backgroundMime,
-            'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
-            'avatar_mime' => $avatarMime,
-        ];
+            $filteredData = [
+                'user_id' => $userData['id'],
+                'community_id' => filter_var($data['community_id'] ?? null, FILTER_VALIDATE_INT),
+                'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+                'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+                'background' => !empty($data['background']) ? $decodedBackground : null,
+                'background_mime' => $backgroundMime,
+                'avatar' => !empty($data['avatar']) ? $decodedAvatar : null,
+                'avatar_mime' => $avatarMime,
+            ];
 
-        if (empty($filteredData['name'])) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Community must have a name']);
-            exit;
+            if (empty($filteredData['name']) && empty($filteredData['community_id'])) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Community must have a name']);
+                exit;
+            }
+
+            $communityFound = $this->community->findCommunityById($filteredData['community_id']);
+            
+            if ($communityFound['user_id'] == $filteredData['user_id']) {
+                $this->community->saveCommunityData($filteredData);
+            } else {
+                http_response_code(400);
+                echo json_encode(['error' => 'User must be the owner of the community']);
+                exit;
+            }
+            
+            $this->db->commit();
+            return ['message' => 'Community saved successfully'];
+        } catch (Exception $err) {
+            $this->db->rollBack();
+            http_response_code(500);
+            echo json_encode(['error' => $err->getMessage()]);
         }
-
-        $this->community->saveCommunityData($filteredData);
-        return ['message' => 'Community saved successfully'];
     }
 
     public function getAllCommunities() {

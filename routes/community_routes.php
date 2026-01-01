@@ -10,6 +10,9 @@ switch ($endpoint) {
                 case 'POST':
                     echo json_encode($communityController->putCommunityData($input));
                     break;
+                case 'PATCH':
+                    echo json_encode($communityController->putCommunityData($input));
+                    break;
                 default:
                     sendResponse405();
                     break;
