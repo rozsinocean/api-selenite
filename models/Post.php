@@ -7,27 +7,55 @@ class Post {
         $this->db = $db;
     }
 
-    public function findAllPosts() {
-        $stmt = $this->db->prepare("SELECT * FROM posts ORDER BY created_at DESC");
-        $stmt->execute();
+    public function findAllPosts($userId) {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM posts
+            WHERE exclusive = 0 OR author_id = :user_id
+            ORDER BY created_at DESC"
+        );
+        $stmt->execute(['user_id' => $userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findPostById($id) {
-        $stmt = $this->db->prepare("SELECT * FROM posts WHERE post_id = :id");
-        $stmt->execute(['id' => $id]);
+    public function findPostById($postId, $userId) {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM posts
+            WHERE post_id = :post_id AND (exclusive = 0 OR author_id = :user_id)"
+        );
+        $stmt->execute([
+            'post_id' => $postId,
+            'user_id' => $userId
+        ]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function findPostsByAuthor($author_id) {
-        $stmt = $this->db->prepare("SELECT * FROM posts WHERE author_id = :author_id ORDER BY created_at DESC");
-        $stmt->execute(['author_id' => $author_id]);
+    public function findPostsByAuthor($authorId, $userID) {
+        $stmt = $this->db->prepare("
+            SELECT * FROM posts 
+            WHERE author_id = :author_id 
+            AND community_id IS NULL 
+            AND (exclusive = 0 OR author_id = :user_id)
+            ORDER BY created_at DESC
+        ");
+
+        $stmt->execute([
+            'author_id'       => $authorId,
+            'user_id' => $userID
+        ]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findPostsByCommunity($communityId) {
-        $stmt = $this->db->prepare("SELECT * FROM posts WHERE community_id = :community_id ORDER BY created_at DESC");
-        $stmt->execute(['community_id' => $communityId]);
+    public function findPostsByCommunity($communityId, $userId) {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM posts 
+            WHERE community_id = :community_id 
+            AND (exclusive = 0 OR author_id = :user_id)
+            ORDER BY created_at DESC"
+        );
+        $stmt->execute([
+            'community_id' => $communityId,
+            'user_id' => $userId
+        ]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

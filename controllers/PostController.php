@@ -54,9 +54,7 @@ class PostController {
             return;
         }
 
-        if (!empty($filteredData['community_id'])) {
-            $filteredData['author_id'] = null;
-            
+        if (!empty($filteredData['community_id']) && $filteredData['exclusive'] == 0) {
             $notification = [
                 'type_id'=> 5,
                 'community_id'=> $filteredData['community_id'],
@@ -74,7 +72,7 @@ class PostController {
             $this->db->beginTransaction();
 
             $userData = requireAuth();
-            $posts = $this->post->findAllPosts();
+            $posts = $this->post->findAllPosts($userData['id']);
 
             foreach ($posts as &$post) {
                 if (!empty($post['image'])) {
@@ -126,7 +124,7 @@ class PostController {
                 exit;
             }
 
-            $post = $this->post->findPostById($postId);
+            $post = $this->post->findPostById($postId, $userData['id']);
 
             if (!$post) {
                 http_response_code(404);
@@ -182,7 +180,7 @@ class PostController {
                 exit;
             }
 
-            $posts = $this->post->findPostsByAuthor($authorId);
+            $posts = $this->post->findPostsByAuthor($authorId, $userData['id']);
 
             foreach ($posts as &$post) {
                 if (!empty($post['image'])) {
@@ -225,7 +223,7 @@ class PostController {
                 exit;
             }
 
-            $posts = $this->post->findPostsByCommunity($communityId);
+            $posts = $this->post->findPostsByCommunity($communityId, $userData['id']);
 
             foreach ($posts as &$post) {
                 if (!empty($post['image'])) {
@@ -262,7 +260,7 @@ class PostController {
             exit;
         }
 
-        $post = $this->post->findPostById($postId);
+        $post = $this->post->findPostById($postId, $userData['id']);
 
         if (!$post) {
             http_response_code(404);
