@@ -19,12 +19,12 @@ class CommentController {
     }
 
     public function createComment($params) {
-        $user = requireAuth();
+        $userData = requireAuth();
 
         $filteredData = [
-            'user_id' => $user['id'],
+            'user_id' => $userData['id'],
             'post_id' => filter_var($params['post_id'] ?? null, FILTER_VALIDATE_INT),
-            'text' => !empty($params['text']) ? filter_var($params['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'text' => !empty($params['text']) ? strip_tags(trim($params['text'])) : null,
         ];
 
         if ($filteredData['post_id'] <= 0 || empty($filteredData['text'])) {
@@ -33,7 +33,7 @@ class CommentController {
             exit;
         }
 
-        if (!$this->post->findPostById($filteredData['post_id'])) {
+        if (!$this->post->findPostById($filteredData['post_id'], $userData['id'])) {
             http_response_code(404);
             echo json_encode(['error' => 'Post not found']);
             exit;

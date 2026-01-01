@@ -25,7 +25,7 @@ class CommunityController {
             $filteredData = [
                 'user_id' => $userData['id'],
                 'community_id' => filter_var($data['community_id'] ?? null, FILTER_VALIDATE_INT),
-                'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+                'name' => !empty($data['name']) ? strip_tags(trim($data['name'])) : null,
                 'category' => !empty($data['category']) ? filter_var($data['category'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
                 'background' => !empty($data['background']) ? $decodedBackground : null,
                 'background_mime' => $backgroundMime,

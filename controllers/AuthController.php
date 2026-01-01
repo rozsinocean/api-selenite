@@ -12,7 +12,7 @@ class AuthController {
 
 	public function register($data) {
 		$filteredData = [
-			'name' => filter_var($data['name'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+            'name' => !empty($data['name']) ? strip_tags(trim($data['name'])) : null,
 			'email' => filter_var($data['email'] ?? '', FILTER_SANITIZE_EMAIL),
 			'password' => $data['password'] ?? '',
 			'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,

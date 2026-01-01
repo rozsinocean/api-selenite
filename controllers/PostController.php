@@ -42,7 +42,7 @@ class PostController {
             'post_id' => filter_var($data['post_id'] ?? null, FILTER_VALIDATE_INT),
             'author_id' => $userData['id'],
             'community_id' => !empty($data['community_id']) ? filter_var($data['community_id'], FILTER_VALIDATE_INT) : null,
-            'text' => !empty($data['text']) ? filter_var($data['text'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'text' => !empty($data['text']) ? strip_tags(trim($data['text'])) : null,
             'image' => $decodedImage,
             'mime' => $imageMime,
             'exclusive' => isset($data['exclusive']) ? (int)$data['exclusive'] : 0,

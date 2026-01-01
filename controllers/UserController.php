@@ -18,7 +18,7 @@ class UserController {
         list($decodedAvatar, $avatarMime) = imageVerification($data['avatar'], $data['avatar_mime'], 'avatar');
 
         $filteredData = [
-            'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'name' => !empty($data['name']) ? strip_tags(trim($data['name'])) : null,
             'email' => !empty($data['email']) ? filter_var($data['email'], FILTER_SANITIZE_EMAIL) : null,
             'password' => !empty($data['password']) ? $data['password'] : null,
             'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
@@ -46,7 +46,7 @@ class UserController {
         
         $filteredData = [
             'user_id' => filter_var($userData['id'] ?? null, FILTER_VALIDATE_INT),
-            'name' => !empty($data['name']) ? filter_var($data['name'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
+            'name' => !empty($data['name']) ? strip_tags(trim($data['name'])) : null,
             'email' => !empty($data['email']) ? filter_var($data['email'], FILTER_SANITIZE_EMAIL) : null,
             'password' => !empty($data['password']) ? $data['password'] : null,
             'birth' => !empty($data['birth']) ? filter_var($data['birth'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
