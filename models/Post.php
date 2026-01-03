@@ -18,7 +18,9 @@ class Post {
             )
             OR EXISTS (
                 SELECT 1 FROM community_members cm 
-                WHERE cm.community_id = p.community_id AND cm.user_id = :user_id
+                WHERE cm.community_id = p.community_id 
+                AND cm.user_id = :user_id 
+                AND cm.active = 1 -- APENAS SE ESTIVER ATIVO
             )
             ORDER BY p.created_at DESC
         ");
@@ -39,7 +41,9 @@ class Post {
                 )
                 OR EXISTS (
                     SELECT 1 FROM community_members cm 
-                    WHERE cm.community_id = p.community_id AND cm.user_id = :user_id
+                    WHERE cm.community_id = p.community_id 
+                    AND cm.user_id = :user_id 
+                    AND cm.active = 1
                 )
             )
         ");
@@ -80,7 +84,10 @@ class Post {
                 OR p.author_id = :user_id
                 OR EXISTS (
                     SELECT 1 FROM community_members cm
-                    WHERE cm.community_id = p.community_id AND cm.user_id = :user_id)
+                    WHERE cm.community_id = p.community_id 
+                    AND cm.user_id = :user_id 
+                    AND cm.active = 1
+                )
             )
             ORDER BY created_at DESC"
         );
