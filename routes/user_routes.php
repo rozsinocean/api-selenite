@@ -4,13 +4,13 @@ if ($endpoint === 'users') {
     if ($id === null) {
         switch ($requestMethod) {
             case 'GET':
-                echo json_encode($userController->getAllUsers());
+                echo json_encode($userController->getAllUsers(), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 break;
             case 'POST':
-                echo json_encode($userController->putUserData($input));
+                echo json_encode($userController->putUserData($input), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 break;
             case 'PUT':
-                echo json_encode($userController->changeUserData($input));
+                echo json_encode($userController->changeUserData($input), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 break;
             default:
                 sendResponse405();
@@ -20,10 +20,10 @@ if ($endpoint === 'users') {
         requireId($id);
         switch ($requestMethod) {
             case 'GET':
-                echo json_encode($userController->getUserById(['user_id' => $id]));
+                echo json_encode($userController->getUserById(['user_id' => $id]), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 break;
             case 'DELETE':
-                echo json_encode($userController->deleteUserById($id));
+                echo json_encode($userController->deleteUserById($id), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                 break;
             default:
                 sendResponse405();
