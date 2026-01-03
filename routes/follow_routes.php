@@ -5,7 +5,7 @@ switch ($endpoint) {
         if ($id === null) {
             switch ($requestMethod) {
                 case 'GET':
-                    echo json_encode($followController->getFollowing());
+                    echo json_encode($followController->getFollowing(), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                     break;
                 default:
                     sendResponse405();
@@ -15,10 +15,10 @@ switch ($endpoint) {
             requireId($id);
             switch ($requestMethod) {
                 case 'POST':
-                    echo json_encode($followController->putFollowData(['follows_user_id' => $id]));
+                    echo json_encode($followController->putFollowData(['follows_user_id' => $id]), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                     break;
                 case 'DELETE':
-                    echo json_encode($followController->deleteFollowById(['follows_user_id' => $id]));
+                    echo json_encode($followController->deleteFollowById(['follows_user_id' => $id]), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                     break;
                 default:
                     sendResponse405();
@@ -29,12 +29,12 @@ switch ($endpoint) {
 
     case 'follows_check':
         requireId($id);
-        echo json_encode($followController->checkFollowing(['follows_user_id' => $id]));
+        echo json_encode($followController->checkFollowing(['follows_user_id' => $id]), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
         break;
 
     case 'follows_count':
         requireId($id);
-        echo json_encode($followController->getFollowerCount(['follows_user_id' => $id]));
+        echo json_encode($followController->getFollowerCount(['follows_user_id' => $id]), JSON_INVALID_UTF8_IGNORE | JSON_PARTIAL_OUTPUT_ON_ERROR);
         break;
 
     default:
